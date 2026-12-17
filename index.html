@@ -206,8 +206,9 @@ ul.cl{padding-left:18px;margin:4px 0 14px}
 <script>
 'use strict';
 // == VERSION: bei jeder Aenderung hier, in version.json und in sw.js anheben ==
-var APP_VERSION = '1.0.0';
+var APP_VERSION = '1.1.0';
 var CHANGELOG = [
+  {v: '1.1.0', d: '17.12.2026', n: ['Störungen aus der Excel-Liste 2026 übernommen', 'Einträge ohne Datum stehen am Ende des Jahres unter "Ohne Datum"', 'Beim Start wird das laufende Jahr angezeigt']},
   {v: '1.0.0', d: '17.12.2026', n: ['Erste Version: Störungen erfassen, bearbeiten, suchen und filtern',
     'Kunden und Ansprechpartner kommen aus den Stammdaten der Wartungsapp',
     'Jahresliste als PDF, Übernahme aus der Regiebericht-App']}
@@ -239,7 +240,7 @@ function toast(t, err) { var e = $('toast'); e.textContent = t; e.className = 't
 var REMOTE = ls('stoer_daten_v1', {}), PEND = ls('stoer_offen_v1', {});
 var KUNDEN = ls('stoer_kunden_v1', null) || ls('wart_kunden_v1', []);
 var TEAM = ls('stoer_team_v1', []), teamPend = ls('stoer_team_offen_v1', null);
-var jahr = Math.max(2027, new Date().getFullYear());
+var jahr = new Date().getFullYear();
 var absteigend = ls('stoer_sort_v1', false);
 
 function gespeichert() { lsSet('stoer_daten_v1', REMOTE); return lsSet('stoer_offen_v1', PEND); }
@@ -252,10 +253,11 @@ function anwenden(liste, patches) {
   });
   return out;
 }
-function alle(j) { return anwenden(REMOTE[j] || [], PEND[j]).filter(function (e) { return !e.geloescht && e.datum; }); }
+function alle(j) { return anwenden(REMOTE[j] || [], PEND[j]).filter(function (e) { return !e.geloescht && e.kunde; }); }
 function finde(id) { var r = null; alleJahre().forEach(function (j) { alle(j).forEach(function (e) { if (e.id === id) r = e; }); }); return r; }
 function alleJahre() { var s = {}; Object.keys(REMOTE).concat(Object.keys(PEND)).forEach(function (j) { s[j] = 1; }); return Object.keys(s); }
-function reihen(a, b) { return (a.datum + (a.zeit || '99')).localeCompare(b.datum + (b.zeit || '99')) || String(a.erstellt || '').localeCompare(String(b.erstellt || '')); }
+function jahrVon(e) { return e.datum ? e.datum.slice(0, 4) : String(e.jahr); } // ohne Datum: Feld jahr
+function reihen(a, b) { return ((a.datum || '9999') + (a.zeit || '99')).localeCompare((b.datum || '9999') + (b.zeit || '99')) || String(a.erstellt || '').localeCompare(String(b.erstellt || '')); }
 function status(e) { return e.folgetermin ? 'folge' : (e.telefonisch || e.vorOrt || e.bDatum) ? 'ok' : 'offen'; }
 function patchen(j, id, p) { if (!PEND[j]) PEND[j] = {}; PEND[j][id] = Object.assign(PEND[j][id] || {}, p, {geaendert: new Date().toISOString()}); }
 function nPend() { var n = teamPend ? 1 : 0; Object.keys(PEND).forEach(function (j) { n += Object.keys(PEND[j]).length; }); return n; }
@@ -385,11 +387,11 @@ function zeichne() {
     $('list').innerHTML = '<div class="empty">' + (l.length ? '<b>Nichts gefunden</b>Andere Suche oder Filter probieren.' : '<b>Noch keine Störungen in ' + jahr + '</b>Mit „Störung hinzufügen“ den ersten Eintrag anlegen.') + '</div>';
     return;
   }
-  var h = '', m = '', zahl = {};
-  t.forEach(function (e) { var k = e.datum.slice(0, 7); zahl[k] = (zahl[k] || 0) + 1; });
+  var h = '', m = null, zahl = {};
+  t.forEach(function (e) { var k = (e.datum || '').slice(0, 7); zahl[k] = (zahl[k] || 0) + 1; });
   t.forEach(function (e) {
-    var k = e.datum.slice(0, 7);
-    if (k !== m) { m = k; h += '<div class="month"><h2>' + MONATE[+k.slice(5) - 1] + ' ' + k.slice(0, 4) + '</h2><span>' + zahl[k] + (zahl[k] === 1 ? ' Störung' : ' Störungen') + '</span></div>'; }
+    var k = (e.datum || '').slice(0, 7);
+    if (k !== m) { m = k; h += '<div class="month"><h2>' + (k ? MONATE[+k.slice(5) - 1] + ' ' + k.slice(0, 4) : 'Ohne Datum') + '</h2><span>' + zahl[k] + (zahl[k] === 1 ? ' Störung' : ' Störungen') + '</span></div>'; }
     h += karte(e);
   });
   $('list').innerHTML = h;
@@ -402,7 +404,7 @@ function karte(e) {
   if (e.bemerkung) fix += '<div>' + esc(e.bemerkung) + '</div>';
   if (e.ersatzteile) fix += '<div><span class="lab">Ersatzteile:</span> ' + esc(e.ersatzteile) + '</div>';
   if (e.betriebsbuch) fix += '<div class="lab">Im Betriebsbuch eingetragen</div>';
-  return '<article class="item" id="e-' + esc(e.id) + '"><div class="i-when"><b>' + deDat(e.datum) + '</b> ' + (e.zeit ? esc(e.zeit) + ' Uhr' : '') + '</div>' +
+  return '<article class="item" id="e-' + esc(e.id) + '"><div class="i-when"><b>' + (deDat(e.datum) || 'Ohne Datum') + '</b> ' + (e.zeit ? esc(e.zeit) + ' Uhr' : '') + '</div>' +
     '<button class="pen" data-edit="' + esc(e.id) + '" aria-label="Störung ' + esc(e.kunde) + ' bearbeiten" title="Bearbeiten"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.500 19z"/><path d="M14.500 6l3.500 3.500"/></svg></button>' +
     '<div class="i-main"><div class="i-kunde">' + esc(e.kunde) + '</div><div class="i-txt">' + esc(e.beschreibung) + '</div><div class="i-meta">' +
     [e.person && 'Gemeldet von ' + esc(e.person), 'Mitarbeiter: ' + esc((e.mitarbeiter || []).join(', '))].filter(Boolean).join('<br>') + '</div></div>' +
@@ -447,19 +449,20 @@ function datumPruefen() {
 function speichern(ev) {
   ev.preventDefault(); fehlerWeg();
   var o = lies(), f = [];
-  if (!/^20\d\d-/.test(o.datum)) f.push(fehlerAn('datum', 'Bitte Datum angeben'));
+  var ohne = !o.datum && ed.alt && !ed.alt.datum;
+  if (!ohne && !/^20\d\d-/.test(o.datum)) f.push(fehlerAn('datum', 'Bitte Datum angeben'));
   if (!o.mitarbeiter.length) f.push(fehlerAn('mitarbeiter', 'Bitte Mitarbeiter wählen'));
   if (!o.kunde) f.push(fehlerAn('kunde', 'Bitte Kunde eintragen'));
   if (!o.beschreibung) f.push(fehlerAn('beschreibung', 'Bitte Störung beschreiben'));
   if (o.bDatum && o.datum && o.bDatum < o.datum) f.push(fehlerAn('bDatum', 'Liegt vor dem Störungseingang'));
   if (f.length) { f[0].scrollIntoView({block: 'center'}); return; }
-  var j = o.datum.slice(0, 4), id = ed.id;
+  var j = ohne ? jahrVon(ed.alt) : o.datum.slice(0, 4), id = ed.id;
   if (!id) {
     id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
     patchen(j, id, Object.assign({erstellt: new Date().toISOString()}, o));
     lsSet('stoer_ich_v1', o.mitarbeiter);
   } else {
-    var aj = ed.alt.datum.slice(0, 4);
+    var aj = jahrVon(ed.alt);
     if (aj !== j) { var voll = Object.assign({}, ed.alt, o, {geloescht: false}); delete voll.id; patchen(j, id, voll); patchen(aj, id, {geloescht: true}); }
     else { var p = {}; FELDER.forEach(function (x) { var a = ed.alt[x]; if (a === undefined) a = HAKEN.indexOf(x) >= 0 ? false : ''; if (!gleich(a, o[x])) p[x] = o[x]; }); if (Object.keys(p).length) patchen(j, id, p); }
   }
@@ -470,8 +473,8 @@ function speichern(ev) {
   toast('Gespeichert'); sync();
 }
 function loeschen() {
-  if (!confirm('Diese Störung wirklich löschen?\n\n' + ed.alt.kunde + ', ' + deDat(ed.alt.datum))) return;
-  patchen(ed.alt.datum.slice(0, 4), ed.id, {geloescht: true}); gespeichert(); zu(); zeichne(); toast('Gelöscht'); sync();
+  if (!confirm('Diese Störung wirklich löschen?\n\n' + ed.alt.kunde + ', ' + (deDat(ed.alt.datum) || 'ohne Datum'))) return;
+  patchen(jahrVon(ed.alt), ed.id, {geloescht: true}); gespeichert(); zu(); zeichne(); toast('Gelöscht'); sync();
 }
 
 // == KUNDE UND ANSPRECHPARTNER ==
@@ -588,10 +591,10 @@ function baueListe(j) {
   var y = 30, br = [16, 10.5, 19, 32, 26, 50, 8.5, 10, 12, 11, 16, 10.5, 31.5], breit = br.reduce(function (a, b) { return a + b; });
   br.push(W - 2 * M - breit); // Rest: Ersatzteile
   var cs = {}; br.forEach(function (b, i) { cs[i] = {cellWidth: b, halign: i >= 6 && i <= 9 ? 'center' : 'left'}; });
-  for (var m = 0; m < 12; m++) {
-    var t = l.filter(function (e) { return +e.datum.slice(5, 7) === m + 1; }); if (!t.length) continue;
+  for (var m = 0; m <= 12; m++) { // 12 = ohne Datum
+    var t = l.filter(function (e) { return e.datum ? +e.datum.slice(5, 7) === m + 1 : m === 12; }); if (!t.length) continue;
     if (y > H - 55) { d.addPage(); y = 16; }
-    d.setFont('helvetica', 'bold'); d.setFontSize(12); d.setTextColor(26, 58, 92); d.text(MONATE[m] + ' ' + j, M, y);
+    d.setFont('helvetica', 'bold'); d.setFontSize(12); d.setTextColor(26, 58, 92); d.text(m < 12 ? MONATE[m] + ' ' + j : 'Ohne Datum', M, y);
     d.autoTable({
       startY: y + 2, margin: {left: M, right: M, top: 12, bottom: 14}, theme: 'grid', rowPageBreak: 'avoid', columnStyles: cs,
       styles: {font: 'helvetica', fontSize: 7, cellPadding: 1.1, lineColor: [170, 180, 190], lineWidth: 0.15, textColor: 20, overflow: 'linebreak', valign: 'top'},
