@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Störungen – Elektro Krieg</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#1a3a5c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Störungen">
+<style>
+:root{--navy:#1a3a5c;--navy2:#2a5a8c;--amber:#e8a020;--bg:#eef1f5;--white:#fff;--line:#d3dae3;--text:#1a1f26;
+  --muted:#5b6673;--red:#b3261e;--redbg:#fdecea;--green:#1b6b3a;--greenbg:#e6f4ea;--amberbg:#fff3dc;--amberfg:#7a5000;}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.4;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--amber);outline-offset:1px}
+.top{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
+.wrap{max-width:1180px;margin:0 auto}.top-in{max-width:1152px;margin:0 auto}
+.top-in{display:flex;align-items:center;gap:10px}
+.top h1{font-size:19px;flex:1;white-space:nowrap}
+.sync{font-size:12px;background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:14px;padding:6px 11px;min-height:32px;text-align:left}
+.sync::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#9fb0c3;margin-right:6px}
+.sync.ok::before{background:#5fd38a}.sync.busy::before{background:#ffd166}.sync.pending::before{background:var(--amber)}.sync.err::before{background:#ff7b70}
+.top select,.gear{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:8px;min-height:38px;padding:0 10px;font-weight:700}
+.top select option{color:#000}
+.gear{width:40px;padding:0;display:grid;place-items:center}
+.wrap{padding:14px 14px 110px}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.tools .q{grid-column:1/-1}
+.inp{width:100%;min-height:44px;border:1px solid #b5bfcb;border-radius:8px;background:#fff;padding:9px 11px;font-size:16px}
+textarea.inp{min-height:84px;resize:vertical;display:block}
+.inp:focus{outline:2px solid var(--navy2);outline-offset:0;border-color:var(--navy2)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;color:var(--muted);font-size:13px;margin-bottom:6px}
+.bar .sp{flex:1}@media(max-width:640px){.bar #count{width:100%}.bar .sp{display:none}.mini{flex:1}}
+.link{background:none;border:0;color:var(--navy2);text-decoration:underline;padding:6px 0;font-size:13px}
+.mini{min-height:38px;border-radius:8px;border:1px solid #b5bfcb;background:#fff;color:var(--navy);font-size:13px;font-weight:700;padding:0 11px}
+.btn{min-height:46px;border-radius:8px;border:1px solid #b5bfcb;background:#fff;padding:0 16px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:inherit}
+.btn.pri{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.add{background:var(--amber);border-color:var(--amber);color:#1a1a00}
+.btn.del{color:var(--red);border-color:#e3aaa6}
+.btn:disabled{opacity:.55}
+.addbar{position:fixed;left:0;right:0;bottom:0;z-index:15;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
+.addbar .btn{width:100%;min-height:52px;font-size:16px}
+.month{display:flex;align-items:baseline;gap:10px;margin:22px 0 8px;padding-bottom:5px;border-bottom:3px solid var(--navy)}
+.month h2{font-size:19px;color:var(--navy)}
+.month span{color:var(--muted);font-size:13px}
+.item{background:#fff;border:1px solid var(--line);border-radius:8px;padding:11px 12px;margin-bottom:8px;display:grid;grid-template-columns:1fr auto;gap:4px 10px}
+.item.flash{animation:fl 2.4s ease-out}
+@keyframes fl{0%,40%{background:#fff0c9}100%{background:#fff}}
+.i-when{font-size:13px;color:var(--muted)}
+.i-when b{color:var(--text);font-size:14px}
+.i-kunde{font-weight:700;font-size:16px;overflow-wrap:anywhere}
+.i-txt{overflow-wrap:anywhere;white-space:pre-line}
+.i-main,.i-fix{grid-column:1/-1;min-width:0}
+.i-meta{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.i-fix{border-top:1px solid #e6eaef;margin-top:5px;padding-top:7px;font-size:14px}
+.i-fix div{overflow-wrap:anywhere;white-space:pre-line}
+.i-fix dt,.lab{color:var(--muted);font-size:13px}
+.tag{display:inline-block;border-radius:5px;padding:2px 7px;font-size:12px;font-weight:700;margin:0 5px 3px 0;white-space:nowrap}
+.tag.offen{background:var(--redbg);color:var(--red)}.tag.folge{background:var(--amberbg);color:var(--amberfg)}.tag.ok{background:var(--greenbg);color:var(--green)}.tag.neu{background:#e7ecf2;color:#40505f}
+.pen{width:44px;height:44px;border-radius:8px;border:1px solid #b5bfcb;background:#fff;color:var(--navy);display:grid;place-items:center;grid-row:1;grid-column:2}
+.pen:hover{background:#eef4fb}
+.empty{text-align:center;color:var(--muted);padding:44px 16px;background:#fff;border:1px dashed #b5bfcb;border-radius:8px;margin-top:14px}
+.empty b{display:block;color:var(--text);font-size:17px;margin-bottom:4px}
+.note{background:var(--amberbg);border:1px solid #efcf93;color:#5d3e00;border-radius:8px;padding:11px 12px;margin-bottom:12px;font-size:14px}
+.note .btn{margin-top:8px;min-height:40px}
+.foot{font-size:12px;color:var(--muted);text-align:center;margin-top:28px}
+.foot a,.foot button{color:inherit;font-size:12px}
+/* Fenster */
+.ov{position:fixed;inset:0;z-index:50;background:rgba(10,20,32,.55);display:flex;align-items:center;justify-content:center;padding:20px}
+.box{background:#fff;border-radius:10px;width:100%;max-width:760px;max-height:100%;display:flex;flex-direction:column;overflow:hidden}
+.box.sm{max-width:520px}
+.b-h{background:var(--navy);color:#fff;display:flex;align-items:center;padding:8px 8px 8px 16px}
+.b-h h2{font-size:17px;flex:1}
+.x{width:44px;height:44px;background:none;border:0;color:#fff;font-size:26px;line-height:1}
+.b-b{padding:14px 16px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.b-f{border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center}
+.b-f .sp{flex:1}
+fieldset{border:0;margin-bottom:8px}
+legend{font-weight:700;color:var(--navy);font-size:16px;padding:0 0 4px;width:100%;border-bottom:2px solid var(--navy);margin-bottom:10px}
+.f{margin-bottom:12px;position:relative;min-width:0}
+.f>label,.f>.l{display:block;font-size:13px;font-weight:700;margin-bottom:4px}
+.f .req{color:var(--red)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.err{color:var(--red);font-size:13px;margin-top:3px;font-weight:700}
+.hint{color:var(--muted);font-size:13px;margin-top:4px}
+.bad .inp{border-color:var(--red);border-width:2px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1px solid #b5bfcb;background:#fff;border-radius:20px;min-height:40px;padding:6px 14px;font-size:14px;text-align:left}
+.chip[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:700}
+.sugg{margin-top:7px}.sugg .chip{min-height:36px;background:#eef4fb;border-color:#a9c4de;color:var(--navy)}
+.ck{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}
+.ck input{width:22px;height:22px;accent-color:var(--navy);flex:none}
+.dd{position:absolute;left:0;right:0;top:100%;z-index:5;background:#fff;border:2px solid var(--navy2);border-top:0;border-radius:0 0 8px 8px;max-height:270px;overflow-y:auto;box-shadow:0 8px 18px rgba(0,0,0,.18)}
+.dd-i{padding:10px 11px;border-bottom:1px solid #e6eaef;cursor:pointer}
+.dd-i.on,.dd-i:hover{background:#e4eefa}
+.dd-i b{display:block;font-size:15px}.dd-i span{font-size:12.5px;color:var(--muted)}
+mark{background:#ffe9a8;color:inherit}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#16222f;color:#fff;border-radius:8px;padding:11px 16px;z-index:90;font-size:14px;max-width:92vw}
+.toast.err{background:var(--red);color:#fff}
+ul.cl{padding-left:18px;margin:4px 0 14px}
+@media(max-width:640px){
+  .ov{padding:0}.box{max-width:none;height:100%;border-radius:0}.box.sm{height:auto;margin:14px;border-radius:10px;max-height:calc(100% - 28px)}
+  .b-h{padding-top:calc(8px + env(safe-area-inset-top))}.box.sm .b-h{padding-top:8px}
+  .sync{max-width:118px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+@media(min-width:860px){
+  .tools{grid-template-columns:1fr 210px 180px 160px auto}.tools .q{grid-column:auto}
+  .addbar{position:static;padding:0;background:none}.addbar .btn{min-height:44px;width:auto;font-size:15px;white-space:nowrap}
+  .wrap{padding-bottom:40px}
+  .item{grid-template-columns:120px minmax(0,1.25fr) minmax(0,1fr) 44px;gap:4px 18px;padding:12px 14px}
+  .i-main,.i-fix{grid-column:auto}.i-fix{border:0;margin:0;padding:0}
+  .i-when b{display:block}
+  .pen{grid-column:4}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <h1>Störungen</h1>
+  <button class="sync" id="sync" title="Jetzt abgleichen">Start …</button>
+  <select id="year" aria-label="Jahr"></select>
+  <button class="gear" id="gear" aria-label="Einstellungen"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
+</div></header>
+
+<main class="wrap">
+  <div class="note" id="setupNote" hidden>Diese App ist auf dem Gerät noch nicht verbunden. Einträge bleiben bis dahin nur hier gespeichert, und die Kundenvorschläge fehlen.<br><button class="btn" id="setupBtn">Zugang eintragen</button></div>
+  <div class="note" id="updNote" hidden>Es gibt eine neue Version der App.<br><button class="btn" id="updBtn">Jetzt neu laden</button></div>
+  <div class="tools">
+    <input class="inp q" id="q" type="search" placeholder="Suchen …" aria-label="Suchen" autocomplete="off">
+    <select class="inp" id="fK" aria-label="Nach Kunde filtern"></select>
+    <select class="inp" id="fM" aria-label="Nach Mitarbeiter filtern"></select>
+    <select class="inp" id="fS" aria-label="Nach Status filtern" style="grid-column:span 1">
+      <option value="">Jeder Status</option><option value="offen">Offen</option><option value="folge">Folgetermin</option><option value="ok">Behoben</option></select>
+    <div class="addbar"><button class="btn add" id="add">+ Störung hinzufügen</button></div>
+  </div>
+  <div class="bar"><span id="count" aria-live="polite"></span><button class="link" id="reset" hidden>Filter zurücksetzen</button><span class="sp"></span>
+    <button class="mini" id="sort"></button><button class="mini" id="pdf">Jahresliste als PDF</button></div>
+  <div id="list"></div>
+  <p class="foot"><a href="../regiebericht/" target="_blank" rel="noopener">Regiebericht-App</a> · <button class="link" id="clBtn">Was ist neu?</button> · Version <span id="ver"></span></p>
+</main>
+
+<!-- Eingabe -->
+<div class="ov" id="ed" hidden><form class="box" id="form" role="dialog" aria-modal="true" aria-labelledby="edT" novalidate autocomplete="off">
+  <div class="b-h"><h2 id="edT"></h2><button type="button" class="x" id="edX" aria-label="Schließen">×</button></div>
+  <div class="b-b" id="edB">
+    <div class="note" id="openNote" hidden></div>
+    <fieldset><legend>Störungseingang</legend>
+      <div class="two">
+        <div class="f" data-f="datum"><label for="datum">Datum <span class="req">*</span></label><input class="inp" type="date" id="datum"><div class="hint" id="datumHint" hidden></div></div>
+        <div class="f"><label for="zeit">Uhrzeit</label><input class="inp" type="time" id="zeit"></div>
+      </div>
+      <div class="f" data-f="mitarbeiter"><span class="l">Mitarbeiter <span class="req">*</span></span><div class="chips" id="mChips"></div>
+        <input class="inp" id="mFrei" aria-label="Anderer Mitarbeiter" placeholder="Anderer Name" style="margin-top:8px"></div>
+      <div class="f" data-f="kunde"><label for="kunde">Kunde <span class="req">*</span></label>
+        <input class="inp" id="kunde" placeholder="Name, Ort oder Straße eintippen" role="combobox" aria-expanded="false" aria-controls="dd" aria-autocomplete="list" autocorrect="off" spellcheck="false">
+        <div class="dd" id="dd" role="listbox" hidden></div></div>
+      <div class="f"><label for="person">Meldende Person / Ansprechpartner vor Ort</label><input class="inp" id="person">
+        <div class="hint" id="personHint" hidden></div><div class="chips sugg" id="pSugg"></div></div>
+      <div class="f" data-f="beschreibung"><label for="beschreibung">Störungsbeschreibung <span class="req">*</span></label><textarea class="inp" id="beschreibung" spellcheck="true" lang="de"></textarea></div>
+    </fieldset>
+    <fieldset><legend>Störungsbehebung</legend>
+      <div class="f"><span class="l">Behoben</span><div class="two">
+        <label class="ck"><input type="checkbox" id="telefonisch"> telefonisch</label>
+        <label class="ck"><input type="checkbox" id="vorOrt"> vor Ort</label>
+        <label class="ck"><input type="checkbox" id="betriebsbuch"> Eintrag im Betriebsbuch</label>
+        <label class="ck"><input type="checkbox" id="folgetermin"> Folgetermin nötig</label></div></div>
+      <div class="two">
+        <div class="f" data-f="bDatum"><label for="bDatum">Datum</label><input class="inp" type="date" id="bDatum"></div>
+        <div class="f"><label for="bZeit">Uhrzeit</label><input class="inp" type="time" id="bZeit"></div>
+      </div>
+      <button type="button" class="link" id="jetzt" style="margin:-8px 0 8px">Heute, jetzt eintragen</button>
+      <div class="f"><label for="bemerkung">Bemerkung</label><textarea class="inp" id="bemerkung" spellcheck="true" lang="de"></textarea></div>
+      <div class="f"><label for="ersatzteile">Ersatzteile</label><textarea class="inp" id="ersatzteile" style="min-height:52px" lang="de"></textarea></div>
+    </fieldset>
+  </div>
+  <div class="b-f"><button type="button" class="btn del" id="edDel">Löschen</button><span class="sp"></span><button type="button" class="btn" id="edC">Abbrechen</button><button class="btn pri" id="edS">Speichern</button></div>
+</form></div>
+
+<!-- Einstellungen -->
+<div class="ov" id="set" hidden><div class="box sm" role="dialog" aria-modal="true" aria-labelledby="setT">
+  <div class="b-h"><h2 id="setT">Einstellungen</h2><button class="x" data-close="set" aria-label="Schließen">×</button></div>
+  <div class="b-b">
+    <p class="hint" id="setInfo" style="margin:0 0 12px"></p>
+    <div class="f"><label for="tok">Zugangsschlüssel (derselbe wie in der Wartungsapp)</label>
+      <input class="inp" id="tok" type="password" placeholder="github_pat_…" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+    <details class="f"><summary class="lab" style="cursor:pointer;padding:6px 0">Speicherort ändern</summary>
+      <label class="lab" for="own">Organisation</label><input class="inp" id="own" autocapitalize="off"><label class="lab" for="rep">Daten-Repository</label><input class="inp" id="rep" autocapitalize="off"><label class="lab" for="bra">Branch</label><input class="inp" id="bra" autocapitalize="off"></details>
+    <div class="f"><label for="mList">Mitarbeiter zur Auswahl (ein Name pro Zeile, gilt für alle Geräte)</label><textarea class="inp" id="mList" style="min-height:130px"></textarea></div>
+    <div class="err" id="setErr" hidden></div>
+  </div>
+  <div class="b-f"><span class="sp"></span><button class="btn" data-close="set">Abbrechen</button><button class="btn pri" id="setS">Speichern</button></div>
+</div></div>
+
+<div class="ov" id="cl" hidden><div class="box sm" role="dialog" aria-modal="true" aria-labelledby="clT"><div class="b-h"><h2 id="clT">Was ist neu?</h2><button class="x" data-close="cl" aria-label="Schließen">×</button></div><div class="b-b" id="clB"></div></div></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="lib/jspdf.umd.min.js" defer></script>
+<script src="lib/jspdf.plugin.autotable.min.js" defer></script>
+<script>
+'use strict';
+// == VERSION: bei jeder Aenderung hier, in version.json und in sw.js anheben ==
+var APP_VERSION = '1.0.0';
+var CHANGELOG = [
+  {v: '1.0.0', d: '17.12.2026', n: ['Erste Version: Störungen erfassen, bearbeiten, suchen und filtern',
+    'Kunden und Ansprechpartner kommen aus den Stammdaten der Wartungsapp',
+    'Jahresliste als PDF, Übernahme aus der Regiebericht-App']}
+];
+var LOGO = 'data:image/jpeg;base64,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';
+var MONATE = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+var FELDER = ['datum','zeit','mitarbeiter','kunde','kundeId','person','beschreibung','telefonisch','vorOrt','betriebsbuch','folgetermin','bDatum','bZeit','bemerkung','ersatzteile'];
+var HAKEN = ['telefonisch','vorOrt','betriebsbuch','folgetermin'];
+var TEXTE = ['datum','zeit','person','beschreibung','bDatum','bZeit','bemerkung','ersatzteile'];
+var START_JAHR = 2026;
+
+function $(id) { return document.getElementById(id); }
+function ls(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v === null ? d : v; } catch (e) { return d; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { toast('Speicher auf dem Gerät ist voll', 1); return false; } }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+function norm(s) { return String(s || '').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/straße|strasse|str\./g, 'str').replace(/[^a-z0-9]+/g, ' ').trim(); }
+function p2(n) { return (n < 10 ? '0' : '') + n; }
+function isoHeute() { var d = new Date(); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
+function jetztZeit() { var d = new Date(); return p2(d.getHours()) + ':' + p2(d.getMinutes()); }
+function deDat(i) { return i ? i.slice(8, 10) + '.' + i.slice(5, 7) + '.' + i.slice(0, 4) : ''; }
+function clone(o) { return JSON.parse(JSON.stringify(o)); }
+function gleich(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+function toast(t, err) { var e = $('toast'); e.textContent = t; e.className = 'toast' + (err ? ' err' : ''); e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { e.hidden = true; }, err ? 6000 : 2800); }
+
+// == DATEN ==
+// REMOTE[jahr] = zuletzt geladener Stand, PEND[jahr][id] = nur die hier geaenderten Felder.
+// Beim Speichern werden immer nur PEND-Felder auf den frisch geladenen Stand gelegt,
+// dadurch ueberschreibt niemand die Eintraege der Kollegen.
+var REMOTE = ls('stoer_daten_v1', {}), PEND = ls('stoer_offen_v1', {});
+var KUNDEN = ls('stoer_kunden_v1', null) || ls('wart_kunden_v1', []);
+var TEAM = ls('stoer_team_v1', []), teamPend = ls('stoer_team_offen_v1', null);
+var jahr = Math.max(2027, new Date().getFullYear());
+var absteigend = ls('stoer_sort_v1', false);
+
+function gespeichert() { lsSet('stoer_daten_v1', REMOTE); return lsSet('stoer_offen_v1', PEND); }
+function anwenden(liste, patches) {
+  var out = liste.map(clone), idx = {};
+  out.forEach(function (e, i) { idx[e.id] = i; });
+  Object.keys(patches || {}).forEach(function (id) {
+    if (idx[id] === undefined) out.push(Object.assign({id: id}, clone(patches[id])));
+    else Object.assign(out[idx[id]], clone(patches[id]));
+  });
+  return out;
+}
+function alle(j) { return anwenden(REMOTE[j] || [], PEND[j]).filter(function (e) { return !e.geloescht && e.datum; }); }
+function finde(id) { var r = null; alleJahre().forEach(function (j) { alle(j).forEach(function (e) { if (e.id === id) r = e; }); }); return r; }
+function alleJahre() { var s = {}; Object.keys(REMOTE).concat(Object.keys(PEND)).forEach(function (j) { s[j] = 1; }); return Object.keys(s); }
+function reihen(a, b) { return (a.datum + (a.zeit || '99')).localeCompare(b.datum + (b.zeit || '99')) || String(a.erstellt || '').localeCompare(String(b.erstellt || '')); }
+function status(e) { return e.folgetermin ? 'folge' : (e.telefonisch || e.vorOrt || e.bDatum) ? 'ok' : 'offen'; }
+function patchen(j, id, p) { if (!PEND[j]) PEND[j] = {}; PEND[j][id] = Object.assign(PEND[j][id] || {}, p, {geaendert: new Date().toISOString()}); }
+function nPend() { var n = teamPend ? 1 : 0; Object.keys(PEND).forEach(function (j) { n += Object.keys(PEND[j]).length; }); return n; }
+
+// == GITHUB ==
+// Alle Apps liegen unter derselben Adresse, daher ist der Zugang der Wartungsapp hier lesbar.
+function cfg() {
+  var c = ls('stoer_gh_config_v1', null) || ls('wart_gh_config_v1', null);
+  return c && c.token && c.owner && c.repo ? c : null;
+}
+function api(path) { var c = cfg(); return 'https://api.github.com/repos/' + c.owner + '/' + c.repo + '/contents/' + path; }
+function kopf() { return {'Authorization': 'Bearer ' + cfg().token, 'X-GitHub-Api-Version': '2022-11-28', 'Accept': 'application/vnd.github+json'}; }
+function fehler(r) { var e = new Error('HTTP ' + r.status); e.status = r.status; return e; }
+function b64zuText(b) { var s = atob(b.replace(/\s/g, '')), a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return new TextDecoder().decode(a); }
+function textZuB64(t) { var a = new TextEncoder().encode(t), s = ''; for (var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); }
+async function hole(path) {
+  var r = await fetch(api(path) + '?ref=' + encodeURIComponent(cfg().branch || 'main') + '&t=' + Date.now(), {headers: kopf(), cache: 'no-store'});
+  if (r.status === 404) return null;
+  if (!r.ok) throw fehler(r);
+  var d = await r.json();
+  return {sha: d.sha, daten: JSON.parse(b64zuText(d.content))};
+}
+async function lege(path, daten, text, sha) {
+  var b = {message: text, content: textZuB64(JSON.stringify(daten, null, 1)), branch: cfg().branch || 'main'};
+  if (sha) b.sha = sha;
+  var r = await fetch(api(path), {method: 'PUT', headers: kopf(), body: JSON.stringify(b)});
+  if (!r.ok) throw fehler(r);
+}
+function pfad(j) { return 'stoerungen/' + j + '.json'; }
+
+async function jahrAbgleich(j) {
+  for (var v = 0; ; v++) {
+    var da = await hole(pfad(j)), liste = da ? da.daten.eintraege : [];
+    var snap = clone(PEND[j] || {}), ids = Object.keys(snap);
+    if (!ids.length) { REMOTE[j] = liste; gespeichert(); return; }
+    var neu = anwenden(liste, snap);
+    try {
+      await lege(pfad(j), {version: 1, jahr: Number(j), eintraege: neu}, 'Stoerungen ' + j, da && da.sha);
+    } catch (e) {
+      if ((e.status === 409 || e.status === 422) && v < 5) { await new Promise(function (r) { setTimeout(r, 400 * (v + 1) + Math.random() * 400); }); continue; }
+      throw e;
+    }
+    ids.forEach(function (id) { // nur entfernen, was wirklich uebertragen wurde
+      var p = PEND[j] && PEND[j][id]; if (!p) return;
+      if (gleich(p, snap[id])) { delete PEND[j][id]; return; }
+      Object.keys(p).forEach(function (f) { if (f !== 'geaendert' && gleich(p[f], snap[id][f])) delete p[f]; });
+    });
+    if (PEND[j] && !Object.keys(PEND[j]).length) delete PEND[j];
+    REMOTE[j] = neu; gespeichert();
+    return;
+  }
+}
+async function teamAbgleich() {
+  var da = await hole('stoerungen/mitarbeiter.json');
+  if (teamPend) {
+    var t = teamPend;
+    await lege('stoerungen/mitarbeiter.json', {namen: t}, 'Stoerungen: Mitarbeiterliste', da && da.sha);
+    TEAM = t; if (gleich(t, teamPend)) teamPend = null;
+  } else if (da) TEAM = da.daten.namen || [];
+  lsSet('stoer_team_v1', TEAM); lsSet('stoer_team_offen_v1', teamPend);
+}
+async function kundenLaden() {
+  var r = await hole('wartung/stammdaten.json');
+  if (!r) { var e = new Error('Daten nicht gefunden'); e.status = 404; throw e; }
+  if (Array.isArray(r.daten) && r.daten.length) { KUNDEN = r.daten; lsSet('stoer_kunden_v1', KUNDEN); }
+}
+function zeigeSync(c, t) { $('sync').className = 'sync ' + c; $('sync').textContent = t; }
+var laeuft = false, nochmal = false;
+async function sync(mitStamm) {
+  $('setupNote').hidden = !!cfg();
+  if (!cfg()) { zeigeSync('', 'Nur auf diesem Gerät'); return; }
+  if (laeuft) { nochmal = true; return; }
+  laeuft = true; zeigeSync('busy', 'Abgleich …');
+  try {
+    if (mitStamm) { await kundenLaden(); await teamAbgleich(); }
+    else if (teamPend) await teamAbgleich();
+    var js = {}; js[jahr] = 1; Object.keys(PEND).forEach(function (j) { js[j] = 1; });
+    // neuere Jahre zuerst: beim Verschieben in ein anderes Jahr liegt der Eintrag nie nirgends
+    js = Object.keys(js).sort(function (a, b) { return nurLoeschen(a) - nurLoeschen(b); });
+    for (var i = 0; i < js.length; i++) await jahrAbgleich(js[i]);
+    zeigeSync('ok', 'Synchron');
+  } catch (e) {
+    var n = nPend(), rest = n ? ' (' + n + ' wartet)' : '';
+    if (e.status === 401) { zeigeSync('err', 'Zugang ungültig' + rest); toast('Der Zugangsschlüssel wird nicht angenommen. Bitte in den Einstellungen prüfen.', 1); }
+    else if (e.status === 403 || e.status === 404) { zeigeSync('err', 'Kein Zugriff' + rest); toast('Kein Zugriff auf die Daten. Bitte den Zugang in den Einstellungen prüfen.', 1); }
+    else if (e.status || navigator.onLine) zeigeSync('err', 'Fehler' + rest);
+    else zeigeSync('pending', 'Offline' + rest);
+    console.warn(e);
+  }
+  laeuft = false; zeichne();
+  if (nochmal) { nochmal = false; sync(); }
+}
+function nurLoeschen(j) { var p = PEND[j] || {}, k = Object.keys(p); return k.length && k.every(function (i) { return p[i].geloescht; }) ? 1 : 0; }
+
+// == LISTE ==
+function kundeText(k) { return [k.objekt, k.zusatz].filter(Boolean).join(' ') + (k.ort ? ', ' + k.ort : ''); }
+function optionen(sel, erste, werte) {
+  var alt = sel.value;
+  sel.innerHTML = '<option value="">' + erste + '</option>' + werte.map(function (w) { return '<option>' + esc(w) + '</option>'; }).join('');
+  sel.value = werte.indexOf(alt) >= 0 ? alt : '';
+}
+function einmalig(a) { var s = {}; return a.filter(function (x) { if (!x || s[x]) return false; return s[x] = true; }).sort(function (x, y) { return x.localeCompare(y, 'de'); }); }
+function zeichne() {
+  var l = alle(jahr).sort(reihen);
+  var js = {}; js[jahr] = 1; for (var y = START_JAHR; y <= Math.max(2027, new Date().getFullYear() + (new Date().getMonth() === 11 ? 1 : 0)); y++) js[y] = 1;
+  alleJahre().forEach(function (j) { js[j] = 1; });
+  $('year').innerHTML = Object.keys(js).sort().reverse().map(function (j) { return '<option>' + j + '</option>'; }).join(''); $('year').value = jahr;
+  optionen($('fK'), 'Alle Kunden', einmalig(l.map(function (e) { return e.kunde; })));
+  optionen($('fM'), 'Alle Mitarbeiter', einmalig([].concat.apply([], l.map(function (e) { return e.mitarbeiter || []; }))));
+  var q = norm($('q').value).split(' ').filter(Boolean), fk = $('fK').value, fm = $('fM').value, fs = $('fS').value;
+  var t = l.filter(function (e) {
+    if (fk && e.kunde !== fk) return false;
+    if (fm && (e.mitarbeiter || []).indexOf(fm) < 0) return false;
+    if (fs && status(e) !== fs) return false;
+    if (!q.length) return true;
+    var h = norm([e.kunde, (e.mitarbeiter || []).join(' '), e.person, e.beschreibung, e.bemerkung, e.ersatzteile, deDat(e.datum)].join(' '));
+    return q.every(function (w) { return h.indexOf(w) >= 0; });
+  });
+  var aktiv = q.length || fk || fm || fs;
+  $('reset').hidden = !aktiv;
+  $('count').textContent = aktiv ? t.length + ' von ' + l.length + ' Störungen' : l.length + (l.length === 1 ? ' Störung' : ' Störungen') + ' in ' + jahr;
+  $('sort').textContent = absteigend ? '↓ Neueste zuerst' : '↑ Älteste zuerst';
+  $('sort').title = 'Reihenfolge umkehren'; $('sort').hidden = l.length < 2;
+  $('pdf').hidden = !l.length;
+  if (absteigend) t.reverse();
+  if (!t.length) {
+    $('list').innerHTML = '<div class="empty">' + (l.length ? '<b>Nichts gefunden</b>Andere Suche oder Filter probieren.' : '<b>Noch keine Störungen in ' + jahr + '</b>Mit „Störung hinzufügen“ den ersten Eintrag anlegen.') + '</div>';
+    return;
+  }
+  var h = '', m = '', zahl = {};
+  t.forEach(function (e) { var k = e.datum.slice(0, 7); zahl[k] = (zahl[k] || 0) + 1; });
+  t.forEach(function (e) {
+    var k = e.datum.slice(0, 7);
+    if (k !== m) { m = k; h += '<div class="month"><h2>' + MONATE[+k.slice(5) - 1] + ' ' + k.slice(0, 4) + '</h2><span>' + zahl[k] + (zahl[k] === 1 ? ' Störung' : ' Störungen') + '</span></div>'; }
+    h += karte(e);
+  });
+  $('list').innerHTML = h;
+}
+var TAG = {offen: 'Offen', folge: 'Folgetermin', ok: 'Behoben'};
+function karte(e) {
+  var s = status(e), p = PEND[jahr] && PEND[jahr][e.id], wie = [e.telefonisch && 'telefonisch', e.vorOrt && 'vor Ort'].filter(Boolean).join(' und ');
+  var fix = '<span class="tag ' + s + '">' + TAG[s] + '</span>' + (p && cfg() ? '<span class="tag neu">noch nicht übertragen</span>' : '');
+  if (wie || e.bDatum) fix += '<div><span class="lab">' + (wie ? 'Behoben ' + wie : 'Behebung') + '</span> ' + esc(deDat(e.bDatum)) + (e.bZeit ? ', ' + esc(e.bZeit) + ' Uhr' : '') + '</div>';
+  if (e.bemerkung) fix += '<div>' + esc(e.bemerkung) + '</div>';
+  if (e.ersatzteile) fix += '<div><span class="lab">Ersatzteile:</span> ' + esc(e.ersatzteile) + '</div>';
+  if (e.betriebsbuch) fix += '<div class="lab">Im Betriebsbuch eingetragen</div>';
+  return '<article class="item" id="e-' + esc(e.id) + '"><div class="i-when"><b>' + deDat(e.datum) + '</b> ' + (e.zeit ? esc(e.zeit) + ' Uhr' : '') + '</div>' +
+    '<button class="pen" data-edit="' + esc(e.id) + '" aria-label="Störung ' + esc(e.kunde) + ' bearbeiten" title="Bearbeiten"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.500 19z"/><path d="M14.500 6l3.500 3.500"/></svg></button>' +
+    '<div class="i-main"><div class="i-kunde">' + esc(e.kunde) + '</div><div class="i-txt">' + esc(e.beschreibung) + '</div><div class="i-meta">' +
+    [e.person && 'Gemeldet von ' + esc(e.person), 'Mitarbeiter: ' + esc((e.mitarbeiter || []).join(', '))].filter(Boolean).join('<br>') + '</div></div>' +
+    '<div class="i-fix">' + fix + '</div></article>';
+}
+
+// == EINGABE ==
+var ed = null; // {id, alt, start, kundeId, autoPerson, mit:[]}
+function teamListe(extra) { return TEAM.length ? TEAM.concat(extra.filter(function (n) { return TEAM.indexOf(n) < 0; })) : einmalig([].concat.apply([], alle(jahr).map(function (e) { return e.mitarbeiter || []; })).concat(extra)); }
+function chipsMit() {
+  $('mChips').innerHTML = teamListe(ed.mit).map(function (n) { return '<button type="button" class="chip" aria-pressed="' + (ed.mit.indexOf(n) >= 0) + '" data-m="' + esc(n) + '">' + esc(n) + '</button>'; }).join('');
+}
+function lies() {
+  var o = {}; TEXTE.forEach(function (f) { o[f] = $(f).value.trim(); }); HAKEN.forEach(function (f) { o[f] = $(f).checked; });
+  o.kunde = $('kunde').value.trim(); o.kundeId = ed.kundeId || '';
+  o.mitarbeiter = ed.mit.slice();
+  $('mFrei').value.split(/[,;\/]/).forEach(function (n) { n = n.trim(); if (n && o.mitarbeiter.indexOf(n) < 0) o.mitarbeiter.push(n); });
+  return o;
+}
+function oeffne(e, vorlage) {
+  ed = {id: e ? e.id : null, alt: e, kundeId: '', autoPerson: '', mit: []};
+  var w = Object.assign({datum: isoHeute(), zeit: jetztZeit(), mitarbeiter: ls('stoer_ich_v1', [])}, e || {});
+  if (e) { if (!e.zeit) w.zeit = ''; }
+  if (vorlage) Object.assign(w, vorlage);
+  TEXTE.forEach(function (f) { $(f).value = w[f] || ''; }); HAKEN.forEach(function (f) { $(f).checked = !!w[f]; });
+  $('kunde').value = w.kunde || ''; ed.kundeId = w.kundeId || ''; ed.mit = (w.mitarbeiter || []).slice(); $('mFrei').value = '';
+  if (!e && vorlage && vorlage.kundeId && !vorlage.person) personAus(kundeVon(ed.kundeId));
+  fehlerWeg(); chipsMit(); kontakte(); offeneZeigen(vorlage); datumPruefen(); ddZu();
+  $('edT').textContent = e ? 'Störung bearbeiten' : 'Störung hinzufügen'; $('edDel').hidden = !e;
+  ed.start = vorlage ? null : lies();
+  $('ed').hidden = false; document.body.style.overflow = 'hidden'; $('edB').scrollTop = 0;
+}
+function zu() { $('ed').hidden = true; document.body.style.overflow = ''; ed = null; }
+function schliessen() { if (!gleich(ed.start, lies()) && !confirm('Eingaben verwerfen? Es ist noch nichts gespeichert.')) return; zu(); }
+function fehlerWeg() { document.querySelectorAll('#form .bad').forEach(function (f) { f.classList.remove('bad'); var x = f.querySelector('.err'); if (x) x.remove(); }); }
+function fehlerAn(f, t) { var d = document.querySelector('[data-f=' + f + ']'); d.classList.add('bad'); d.insertAdjacentHTML('beforeend', '<div class="err">' + t + '</div>'); return d; }
+function datumPruefen() {
+  var d = $('datum').value, h = isoHeute(), t = '';
+  if (d && d > h) t = 'Liegt in der Zukunft. Stimmt das Jahr?';
+  $('datumHint').textContent = t; $('datumHint').hidden = !t;
+}
+function speichern(ev) {
+  ev.preventDefault(); fehlerWeg();
+  var o = lies(), f = [];
+  if (!/^20\d\d-/.test(o.datum)) f.push(fehlerAn('datum', 'Bitte Datum angeben'));
+  if (!o.mitarbeiter.length) f.push(fehlerAn('mitarbeiter', 'Bitte Mitarbeiter wählen'));
+  if (!o.kunde) f.push(fehlerAn('kunde', 'Bitte Kunde eintragen'));
+  if (!o.beschreibung) f.push(fehlerAn('beschreibung', 'Bitte Störung beschreiben'));
+  if (o.bDatum && o.datum && o.bDatum < o.datum) f.push(fehlerAn('bDatum', 'Liegt vor dem Störungseingang'));
+  if (f.length) { f[0].scrollIntoView({block: 'center'}); return; }
+  var j = o.datum.slice(0, 4), id = ed.id;
+  if (!id) {
+    id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    patchen(j, id, Object.assign({erstellt: new Date().toISOString()}, o));
+    lsSet('stoer_ich_v1', o.mitarbeiter);
+  } else {
+    var aj = ed.alt.datum.slice(0, 4);
+    if (aj !== j) { var voll = Object.assign({}, ed.alt, o, {geloescht: false}); delete voll.id; patchen(j, id, voll); patchen(aj, id, {geloescht: true}); }
+    else { var p = {}; FELDER.forEach(function (x) { var a = ed.alt[x]; if (a === undefined) a = HAKEN.indexOf(x) >= 0 ? false : ''; if (!gleich(a, o[x])) p[x] = o[x]; }); if (Object.keys(p).length) patchen(j, id, p); }
+  }
+  if (!gespeichert()) return;
+  jahr = Number(j); zu(); zeichne();
+  if (!$('e-' + id)) { filterWeg(); }
+  var k = $('e-' + id); if (k) { k.scrollIntoView({block: 'center'}); k.classList.add('flash'); }
+  toast('Gespeichert'); sync();
+}
+function loeschen() {
+  if (!confirm('Diese Störung wirklich löschen?\n\n' + ed.alt.kunde + ', ' + deDat(ed.alt.datum))) return;
+  patchen(ed.alt.datum.slice(0, 4), ed.id, {geloescht: true}); gespeichert(); zu(); zeichne(); toast('Gelöscht'); sync();
+}
+
+// == KUNDE UND ANSPRECHPARTNER ==
+function kundeVon(id) { return id ? KUNDEN.find(function (k) { return k.id === id; }) : null; }
+function kontakteVon(k) {
+  if (!k) return [];
+  var l = (k.kontakte || []).filter(function (c) { return c.name || c.telefon; });
+  if (!l.length && (k.ansprechpartner || k.telefon)) l = [{name: k.ansprechpartner || '', telefon: k.telefon || ''}];
+  return l;
+}
+// Ansprechpartner eintragen, aber nie etwas ueberschreiben, das von Hand eingegeben wurde
+function personAus(k) {
+  if ($('person').value.trim() && $('person').value !== ed.autoPerson) return;
+  var c = kontakteVon(k).filter(function (x) { return x.name; })[0];
+  ed.autoPerson = c ? c.name.trim() : ''; $('person').value = ed.autoPerson;
+}
+function tel(n) { return '<a href="tel:' + esc(n.replace(/[^\d+]/g, '')) + '">' + esc(n) + '</a>'; }
+function kontakte() {
+  var k = kundeVon(ed.kundeId), l = kontakteVon(k), t = [];
+  l.forEach(function (c) { if (c.telefon) t.push((c.name ? esc(c.name) : 'Ansprechpartner (ohne Namen hinterlegt)') + ': ' + tel(c.telefon)); });
+  if (k && k.telObjekt) t.push('Objekt: ' + tel(k.telObjekt));
+  if (k && !l.length) t.unshift('In der Wartungsapp ist kein Ansprechpartner hinterlegt.');
+  $('personHint').innerHTML = t.join('<br>'); $('personHint').hidden = !t.length;
+  var kn = norm($('kunde').value), namen = l.map(function (c) { return (c.name || '').trim(); });
+  if (kn) alleJahre().forEach(function (j) { alle(j).forEach(function (e) { if (e.person && (ed.kundeId ? e.kundeId === ed.kundeId : norm(e.kunde) === kn)) namen.push(e.person); }); });
+  var akt = $('person').value.trim();
+  $('pSugg').innerHTML = einmalig(namen).filter(function (n) { return n !== akt; }).slice(0, 5).map(function (n) { return '<button type="button" class="chip" data-p="' + esc(n) + '">' + esc(n) + '</button>'; }).join('');
+}
+// Gibt es fuer den Kunden schon einen offenen Eintrag? Dann lieber den ergaenzen.
+function offeneZeigen(vorlage) {
+  var kn = norm($('kunde').value), l = [];
+  if (!ed.id && kn) alleJahre().forEach(function (j) { alle(j).forEach(function (e) { if (status(e) !== 'ok' && (ed.kundeId ? e.kundeId === ed.kundeId : norm(e.kunde) === kn)) l.push(e); }); });
+  if (vorlage) ed.vorlage = vorlage;
+  $('openNote').hidden = !l.length;
+  $('openNote').innerHTML = l.length ? 'Für diesen Kunden gibt es schon ' + (l.length === 1 ? 'einen offenen Eintrag' : 'offene Einträge') + '. Zum Ergänzen antippen:<br>' + l.sort(reihen).slice(-4).map(function (e) { return '<button type="button" class="btn" data-weiter="' + esc(e.id) + '" style="text-align:left;font-weight:400;padding:8px 12px;margin-right:6px"><span><b>' + deDat(e.datum) + '</b> ' + esc(e.beschreibung.slice(0, 70)) + '</span></button>'; }).join('') : '';
+}
+var treffer = [], akt = -1;
+function ddZu() { $('dd').hidden = true; akt = -1; $('kunde').setAttribute('aria-expanded', 'false'); }
+function hebe(t, woerter) {
+  var lo = t.toLowerCase(), m = [];
+  woerter.forEach(function (w) { var i = lo.indexOf(w); if (i >= 0) m.push([i, i + w.length]); });
+  m.sort(function (a, b) { return a[0] - b[0]; });
+  var o = '', p = 0; m.forEach(function (r) { if (r[0] < p) return; o += esc(t.slice(p, r[0])) + '<mark>' + esc(t.slice(r[0], r[1])) + '</mark>'; p = r[1]; });
+  return o + esc(t.slice(p));
+}
+function suche() {
+  var roh = $('kunde').value.trim(), q = norm(roh).split(' ').filter(Boolean);
+  if (!q.length) { ddZu(); return; }
+  treffer = KUNDEN.map(function (k) {
+    var name = norm(kundeText(k)), adr = k.strasse ? k.strasse + ', ' + (k.plz || '') + ' ' + (k.adrOrt || k.ort) : (k.anschrift || k.ort || ''), h = name + ' ' + norm(adr);
+    if (!q.every(function (w) { return h.indexOf(w) >= 0; })) return null;
+    return {id: k.id, t: kundeText(k), a: adr, r: q.filter(function (w) { return (' ' + name).indexOf(' ' + w) >= 0; }).length};
+  }).filter(Boolean);
+  var da = {}; treffer.forEach(function (x) { da[norm(x.t)] = 1; });
+  alleJahre().forEach(function (j) { alle(j).forEach(function (e) { var n = norm(e.kunde); if (!e.kundeId && !da[n] && q.every(function (w) { return n.indexOf(w) >= 0; })) { da[n] = 1; treffer.push({id: '', t: e.kunde, a: 'Aus früherer Störung', r: 0}); } }); });
+  treffer.sort(function (a, b) { return b.r - a.r; }); treffer = treffer.slice(0, 60); akt = -1;
+  if (!treffer.length) { ddZu(); return; }
+  var w = roh.toLowerCase().split(/\s+/);
+  $('dd').innerHTML = treffer.map(function (x, i) { return '<div class="dd-i" role="option" data-i="' + i + '"><b>' + hebe(x.t, w) + '</b><span>' + hebe(x.a, w) + '</span></div>'; }).join('');
+  $('dd').hidden = false; $('dd').scrollTop = 0; $('kunde').setAttribute('aria-expanded', 'true');
+}
+function waehle(i) {
+  var x = treffer[i]; if (!x) return;
+  $('kunde').value = x.t; ed.kundeId = x.id; ddZu(); personAus(kundeVon(x.id)); kontakte(); offeneZeigen();
+}
+$('kunde').addEventListener('input', function () { if (ed.kundeId) { ed.kundeId = ''; if ($('person').value === ed.autoPerson) $('person').value = ''; ed.autoPerson = ''; } kontakte(); offeneZeigen(); suche(); });
+$('kunde').addEventListener('focus', function () { if (!ed.kundeId) suche(); });
+$('kunde').addEventListener('blur', function () { setTimeout(function () { if (document.activeElement !== $('kunde')) ddZu(); }, 150); });
+$('kunde').addEventListener('keydown', function (e) {
+  if ($('dd').hidden) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault(); akt = (akt + (e.key === 'ArrowDown' ? 1 : -1) + treffer.length) % treffer.length;
+    Array.prototype.forEach.call($('dd').children, function (c, i) { c.classList.toggle('on', i === akt); if (i === akt) c.scrollIntoView({block: 'nearest'}); });
+  } else if (e.key === 'Enter') { e.preventDefault(); waehle(akt < 0 ? 0 : akt); }
+  else if (e.key === 'Escape') { e.stopPropagation(); ddZu(); }
+});
+$('dd').addEventListener('mousedown', function (e) { e.preventDefault(); });
+$('dd').addEventListener('click', function (e) { var d = e.target.closest('[data-i]'); if (d) waehle(+d.dataset.i); });
+
+// == UEBERNAHME AUS DER REGIEBERICHT-APP (Adresse endet auf #neu=...) ==
+function nameKurz(n) { // "Max Muster" -> "M. Muster", wenn so in der Liste
+  var t = norm(n).split(' '), hit = TEAM.find(function (x) { var u = norm(x).split(' '); return t.length > 1 && u.length > 1 && u[u.length - 1] === t[t.length - 1] && u[0][0] === t[0][0]; });
+  return hit || n;
+}
+function ausRegie() {
+  var m = /^#neu=(.+)$/.exec(location.hash); if (!m) return;
+  history.replaceState(null, '', location.pathname);
+  var r; try { r = JSON.parse(decodeURIComponent(m[1])); } catch (e) { return; }
+  if (ed && !gleich(ed.start, lies()) && !confirm('Es ist noch eine Eingabe offen. Verwerfen und den Regiebericht übernehmen?')) return;
+  var s = function (x) { return typeof x === 'string' ? x.trim().slice(0, 3000) : ''; };
+  var v = {kunde: s(r.kunde), kundeId: '', zeit: ''};
+  if (v.kunde) {
+    var nn = norm(v.kunde), no = norm(r.ort), na = norm(r.adresse);
+    var t = KUNDEN.filter(function (k) { return na && norm(k.strasse) === na && norm(k.plz) === norm(r.plz); });
+    if (t.length !== 1) { var g = (t.length ? t : KUNDEN).filter(function (k) { var b = norm([k.objekt, k.zusatz].filter(Boolean).join(' ')); return (b === nn || norm(kundeText(k)) === nn || norm(k.objekt + ' ' + k.ort) === nn) && (!no || norm(k.ort) === no || norm(k.adrOrt) === no); }); t = g; }
+    if (t.length === 1) { v.kunde = kundeText(t[0]); v.kundeId = t[0].id; }
+    else if (no && nn.indexOf(no) < 0) v.kunde += ', ' + s(r.ort);
+  }
+  if (/^\d{4}-\d\d-\d\d$/.test(r.datum)) { v.datum = r.datum; v.bDatum = r.datum; }
+  var mit = (Array.isArray(r.mitarbeiter) ? r.mitarbeiter : []).map(s).filter(Boolean).map(nameKurz); if (mit.length) v.mitarbeiter = einmalig(mit);
+  v.bemerkung = s(r.taetigkeit); v.ersatzteile = s(r.material); v.vorOrt = true;
+  oeffne(null, v); toast('Aus dem Regiebericht übernommen');
+}
+window.addEventListener('hashchange', ausRegie);
+
+// == PDF ==
+function pdfText(s) { return String(s || '').replace(/->|→/g, '->').replace(/[‐‑−]/g, '-').replace(/\u00a0|\t/g, ' ').replace(/[^\n\u0020-\u007e\u00a1-\u00ff€‚„…‘’“”•–—™Šš]/g, ''); }
+function baueListe(j) {
+  var l = alle(j).sort(reihen), d = new window.jspdf.jsPDF({unit: 'mm', format: 'a4', orientation: 'landscape', compress: true}), W = 297, H = 210, M = 10;
+  d.setProperties({title: 'Störungsliste ' + j, author: 'Elektro Krieg Meiningen'});
+  d.addImage(LOGO, 'JPEG', W - M - 63, 8, 63, 12);
+  d.setFont('helvetica', 'bold'); d.setFontSize(18); d.setTextColor(26, 58, 92); d.text('Störungsliste ' + j, M, 16);
+  d.setFont('helvetica', 'normal'); d.setFontSize(9); d.setTextColor(80); d.text(l.length + (l.length === 1 ? ' Störung' : ' Störungen') + ', Stand ' + deDat(isoHeute()), M, 21.5);
+  var y = 30, br = [16, 10.5, 19, 32, 26, 50, 8.5, 10, 12, 11, 16, 10.5, 31.5], breit = br.reduce(function (a, b) { return a + b; });
+  br.push(W - 2 * M - breit); // Rest: Ersatzteile
+  var cs = {}; br.forEach(function (b, i) { cs[i] = {cellWidth: b, halign: i >= 6 && i <= 9 ? 'center' : 'left'}; });
+  for (var m = 0; m < 12; m++) {
+    var t = l.filter(function (e) { return +e.datum.slice(5, 7) === m + 1; }); if (!t.length) continue;
+    if (y > H - 55) { d.addPage(); y = 16; }
+    d.setFont('helvetica', 'bold'); d.setFontSize(12); d.setTextColor(26, 58, 92); d.text(MONATE[m] + ' ' + j, M, y);
+    d.autoTable({
+      startY: y + 2, margin: {left: M, right: M, top: 12, bottom: 14}, theme: 'grid', rowPageBreak: 'avoid', columnStyles: cs,
+      styles: {font: 'helvetica', fontSize: 7, cellPadding: 1.1, lineColor: [170, 180, 190], lineWidth: 0.15, textColor: 20, overflow: 'linebreak', valign: 'top'},
+      headStyles: {fillColor: [26, 58, 92], textColor: 255, fontStyle: 'bold', fontSize: 6.2, cellPadding: 1, valign: 'middle', halign: 'left'},
+      alternateRowStyles: {fillColor: [245, 247, 250]},
+      head: [[{content: 'Störungseingang', colSpan: 6}, {content: 'behoben', colSpan: 2, styles: {halign: 'center'}}, {content: '', colSpan: 2}, {content: 'Störungsbehebung', colSpan: 4}],
+        ['Datum', 'Uhrzeit', 'Mitarbeiter', 'Kunde', 'Meldende Person / Ansprechpartner', 'Störungsbeschreibung', 'telef.', 'vor Ort', 'Betriebs-\nbuch', 'Folge-\ntermin', 'Datum', 'Uhrzeit', 'Bemerkung', 'Ersatzteile']],
+      body: t.map(function (e) {
+        var x = function (b) { return b ? 'X' : ''; };
+        return [deDat(e.datum), e.zeit || '', (e.mitarbeiter || []).join(', '), e.kunde, e.person, e.beschreibung, x(e.telefonisch), x(e.vorOrt), x(e.betriebsbuch), x(e.folgetermin), deDat(e.bDatum), e.bZeit || '', e.bemerkung, e.ersatzteile].map(pdfText);
+      })
+    });
+    y = d.lastAutoTable.finalY + 10;
+  }
+  var n = d.getNumberOfPages();
+  for (var i = 1; i <= n; i++) { d.setPage(i); d.setFont('helvetica', 'normal'); d.setFontSize(8); d.setTextColor(90); d.text('Elektro Krieg Meiningen, Störungsliste ' + j, M, H - 6); d.text('Seite ' + i + ' von ' + n, W - M, H - 6, {align: 'right'}); }
+  return d;
+}
+function exportPdf() {
+  try {
+    var d = baueListe(jahr), name = 'Stoerungsliste_' + jahr + '.pdf', f = null;
+    var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (ios) { try { f = new File([d.output('blob')], name, {type: 'application/pdf'}); } catch (e) {} }
+    if (f && navigator.canShare && navigator.canShare({files: [f]})) navigator.share({files: [f]}).catch(function () {});
+    else { d.save(name); toast('PDF erstellt'); }
+  } catch (e) { console.error(e); toast('PDF konnte nicht erstellt werden: ' + e.message, 1); }
+}
+
+// == EINSTELLUNGEN ==
+function einstellungen() {
+  var c = cfg() || {owner: 'elektrokrieg', repo: 'melderpruefliste-daten', branch: 'main', token: ''}, eigen = ls('stoer_gh_config_v1', null);
+  $('setInfo').textContent = cfg() ? (eigen ? 'Verbunden.' : 'Verbunden. Der Zugang wurde automatisch aus der Wartungsapp auf diesem Gerät übernommen.') : 'Den Schlüssel einmal eintragen, danach gleicht sich die App selbst ab.';
+  $('tok').value = c.token; $('own').value = c.owner; $('rep').value = c.repo; $('bra').value = c.branch || 'main';
+  $('mList').value = (teamPend || TEAM).join('\n'); $('setErr').hidden = true; $('set').hidden = false;
+}
+$('setS').addEventListener('click', async function () {
+  var c = {owner: $('own').value.trim(), repo: $('rep').value.trim(), branch: $('bra').value.trim() || 'main', token: $('tok').value.trim()}, alt = cfg() || {}, neuZugang = !!c.token && !['owner', 'repo', 'branch', 'token'].every(function (k) { return c[k] === (alt[k] || (k === 'branch' ? 'main' : '')); });
+  if (neuZugang) {
+    $('setS').disabled = true; var r;
+    try { r = await fetch('https://api.github.com/repos/' + c.owner + '/' + c.repo + '/contents/wartung/stammdaten.json?ref=' + encodeURIComponent(c.branch), {headers: {'Authorization': 'Bearer ' + c.token}, cache: 'no-store'}); } catch (e) { r = {ok: false, status: 0}; }
+    $('setS').disabled = false;
+    if (!r.ok) { $('setErr').textContent = r.status === 0 ? 'Keine Verbindung zum Internet.' : r.status === 401 ? 'Der Schlüssel wird nicht angenommen.' : 'Mit diesem Schlüssel gibt es keinen Zugriff auf die Daten.'; $('setErr').hidden = false; return; }
+    lsSet('stoer_gh_config_v1', c);
+  }
+  var t = $('mList').value.split('\n').map(function (x) { return x.trim(); }).filter(function (x, i, a) { return x && a.indexOf(x) === i; });
+  if (!gleich(t, teamPend || TEAM)) { teamPend = t; TEAM = t; lsSet('stoer_team_v1', t); lsSet('stoer_team_offen_v1', t); }
+  $('set').hidden = true; toast('Gespeichert'); sync(true);
+});
+
+// == BEDIENUNG ==
+function filterWeg() { $('q').value = ''; $('fK').value = ''; $('fM').value = ''; $('fS').value = ''; zeichne(); }
+$('add').onclick = function () { oeffne(null); };
+$('form').addEventListener('submit', speichern);
+$('form').addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.tagName === 'INPUT') e.preventDefault(); });
+$('edX').onclick = $('edC').onclick = schliessen; $('edDel').onclick = loeschen;
+$('jetzt').onclick = function () { $('bDatum').value = isoHeute(); $('bZeit').value = jetztZeit(); };
+$('datum').addEventListener('change', datumPruefen);
+$('person').addEventListener('input', kontakte);
+$('mChips').addEventListener('click', function (e) { var b = e.target.closest('[data-m]'); if (!b) return; var i = ed.mit.indexOf(b.dataset.m); if (i < 0) ed.mit.push(b.dataset.m); else ed.mit.splice(i, 1); b.setAttribute('aria-pressed', i < 0); });
+$('pSugg').addEventListener('click', function (e) { var b = e.target.closest('[data-p]'); if (b) { $('person').value = b.dataset.p; kontakte(); } });
+$('openNote').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-weiter]'); if (!b) return;
+  var x = finde(b.dataset.weiter), v = ed.vorlage, erg = null;
+  if (!v && ($('beschreibung').value.trim() || $('bemerkung').value.trim()) && !confirm('Den offenen Eintrag öffnen? Die Eingaben hier gehen verloren.')) return;
+  if (v) { var dazu = function (a, b) { a = a || ''; return !b || a.indexOf(b) >= 0 ? a : a ? a + '\n' + b : b; }; erg = {bDatum: v.bDatum || x.bDatum, vorOrt: true, folgetermin: false, bemerkung: dazu(x.bemerkung, v.bemerkung), ersatzteile: dazu(x.ersatzteile, v.ersatzteile)}; }
+  oeffne(x, erg);
+});
+$('list').addEventListener('click', function (e) { var b = e.target.closest('[data-edit]'); if (b) oeffne(finde(b.dataset.edit)); });
+$('q').addEventListener('input', zeichne); ['fK', 'fM', 'fS'].forEach(function (i) { $(i).addEventListener('change', zeichne); });
+$('reset').onclick = filterWeg;
+$('sort').onclick = function () { absteigend = !absteigend; lsSet('stoer_sort_v1', absteigend); zeichne(); };
+$('year').addEventListener('change', function () { jahr = Number($('year').value); zeichne(); sync(); });
+$('pdf').onclick = exportPdf; $('sync').onclick = function () { sync(true); }; $('gear').onclick = $('setupBtn').onclick = einstellungen;
+document.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', function () { $(b.dataset.close).hidden = true; }); });
+document.addEventListener('keydown', function (e) { if (e.key !== 'Escape') return; if (!$('ed').hidden) schliessen(); else { $('set').hidden = true; $('cl').hidden = true; } });
+$('clBtn').onclick = function () { $('clB').innerHTML = CHANGELOG.map(function (c) { return '<b>Version ' + c.v + '</b> <span class="lab">' + c.d + '</span><ul class="cl">' + c.n.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>'; }).join(''); $('cl').hidden = false; };
+$('updBtn').onclick = function () { location.reload(); };
+window.addEventListener('online', function () { sync(true); }); window.addEventListener('offline', function () { zeigeSync('pending', 'Offline'); });
+window.addEventListener('beforeunload', function (e) { if (ed && !gleich(ed.start, lies())) e.preventDefault(); });
+var zuletzt = Date.now();
+document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - zuletzt > 30000) { zuletzt = Date.now(); sync(true); version(); } });
+function version() { fetch('version.json?t=' + Date.now(), {cache: 'no-store'}).then(function (r) { return r.json(); }).then(function (v) { $('updNote').hidden = v.version === APP_VERSION; }).catch(function () {}); }
+
+$('ver').textContent = APP_VERSION;
+zeichne(); version();
+var erst = sync(true);
+if (/^#neu=/.test(location.hash)) { if (KUNDEN.length) ausRegie(); else erst.then(ausRegie); }
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(function (r) { r.update(); }).catch(function (e) { console.warn(e); });
+</script>
+</body>
+</html>
