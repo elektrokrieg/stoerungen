@@ -133,7 +133,7 @@ ul.cl{padding-left:18px;margin:4px 0 14px}
   <div class="note" id="setupNote" hidden>Diese App ist auf dem Gerät noch nicht verbunden. Einträge bleiben bis dahin nur hier gespeichert, und die Kundenvorschläge fehlen.<br><button class="btn" id="setupBtn">Zugang eintragen</button></div>
   <div class="note" id="updNote" hidden>Es gibt eine neue Version der App.<br><button class="btn" id="updBtn">Jetzt neu laden</button></div>
   <div class="tools">
-    <input class="inp q" id="q" type="search" placeholder="Suchen …" aria-label="Suchen" autocomplete="off">
+    <input class="inp q" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" id="q" type="search" placeholder="Suchen …" aria-label="Suchen" autocomplete="off">
     <select class="inp" id="fK" aria-label="Nach Kunde filtern"></select>
     <select class="inp" id="fM" aria-label="Nach Mitarbeiter filtern"></select>
     <select class="inp" id="fS" aria-label="Nach Status filtern" style="grid-column:span 1">
@@ -153,15 +153,15 @@ ul.cl{padding-left:18px;margin:4px 0 14px}
     <div class="note" id="openNote" hidden></div>
     <fieldset><legend>Störungseingang</legend>
       <div class="two">
-        <div class="f" data-f="datum"><label for="datum">Datum <span class="req">*</span></label><input class="inp" type="date" id="datum"><div class="hint" id="datumHint" hidden></div></div>
-        <div class="f"><label for="zeit">Uhrzeit</label><input class="inp" type="time" id="zeit"></div>
+        <div class="f" data-f="datum"><label for="datum">Datum <span class="req">*</span></label><input class="inp" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" type="date" id="datum"><div class="hint" id="datumHint" hidden></div></div>
+        <div class="f"><label for="zeit">Uhrzeit</label><input class="inp" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" type="time" id="zeit"></div>
       </div>
       <div class="f" data-f="mitarbeiter"><span class="l">Mitarbeiter <span class="req">*</span></span><div class="chips" id="mChips"></div>
-        <input class="inp" id="mFrei" aria-label="Anderer Mitarbeiter" placeholder="Anderer Name" style="margin-top:8px"></div>
+        <input class="inp" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" id="mFrei" aria-label="Anderer Mitarbeiter" placeholder="Anderer Name" style="margin-top:8px"></div>
       <div class="f" data-f="kunde"><label for="kunde">Kunde <span class="req">*</span></label>
-        <input class="inp" id="kunde" placeholder="Name, Ort oder Straße eintippen" role="combobox" aria-expanded="false" aria-controls="dd" aria-autocomplete="list" autocorrect="off" spellcheck="false">
+        <input class="inp" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" id="kunde" placeholder="Name, Ort oder Straße eintippen" role="combobox" aria-expanded="false" aria-controls="dd" aria-autocomplete="list" autocorrect="off" spellcheck="false">
         <div class="dd" id="dd" role="listbox" hidden></div></div>
-      <div class="f"><label for="person">Meldende Person / Ansprechpartner vor Ort</label><input class="inp" id="person">
+      <div class="f"><label for="person">Meldende Person / Ansprechpartner vor Ort</label><input class="inp" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" id="person">
         <div class="hint" id="personHint" hidden></div><div class="chips sugg" id="pSugg"></div></div>
       <div class="f" data-f="beschreibung"><label for="beschreibung">Störungsbeschreibung <span class="req">*</span></label><textarea class="inp" id="beschreibung" spellcheck="true" lang="de"></textarea></div>
     </fieldset>
@@ -172,8 +172,8 @@ ul.cl{padding-left:18px;margin:4px 0 14px}
         <label class="ck"><input type="checkbox" id="betriebsbuch"> Eintrag im Betriebsbuch</label>
         <label class="ck"><input type="checkbox" id="folgetermin"> Folgetermin nötig</label></div></div>
       <div class="two">
-        <div class="f" data-f="bDatum"><label for="bDatum">Datum</label><input class="inp" type="date" id="bDatum"></div>
-        <div class="f"><label for="bZeit">Uhrzeit</label><input class="inp" type="time" id="bZeit"></div>
+        <div class="f" data-f="bDatum"><label for="bDatum">Datum</label><input class="inp" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" type="date" id="bDatum"></div>
+        <div class="f"><label for="bZeit">Uhrzeit</label><input class="inp" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" type="time" id="bZeit"></div>
       </div>
       <button type="button" class="link" id="jetzt" style="margin:-8px 0 8px">Heute, jetzt eintragen</button>
       <div class="f"><label for="bemerkung">Bemerkung</label><textarea class="inp" id="bemerkung" spellcheck="true" lang="de"></textarea></div>
@@ -189,9 +189,9 @@ ul.cl{padding-left:18px;margin:4px 0 14px}
   <div class="b-b">
     <p class="hint" id="setInfo" style="margin:0 0 12px"></p>
     <div class="f"><label for="tok">Zugangsschlüssel (derselbe wie in der Wartungsapp)</label>
-      <input class="inp" id="tok" type="password" placeholder="github_pat_…" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+      <input class="inp" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" id="tok" type="text" style="-webkit-text-security:disc" placeholder="github_pat_…" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
     <details class="f"><summary class="lab" style="cursor:pointer;padding:6px 0">Speicherort ändern</summary>
-      <label class="lab" for="own">Organisation</label><input class="inp" id="own" autocapitalize="off"><label class="lab" for="rep">Daten-Repository</label><input class="inp" id="rep" autocapitalize="off"><label class="lab" for="bra">Branch</label><input class="inp" id="bra" autocapitalize="off"></details>
+      <label class="lab" for="own">Organisation</label><input class="inp" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" id="own" autocapitalize="off"><label class="lab" for="rep">Daten-Repository</label><input class="inp" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" id="rep" autocapitalize="off"><label class="lab" for="bra">Branch</label><input class="inp" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" id="bra" autocapitalize="off"></details>
     <div class="f"><label for="mList">Mitarbeiter zur Auswahl (ein Name pro Zeile, gilt für alle Geräte)</label><textarea class="inp" id="mList" style="min-height:130px"></textarea></div>
     <div class="err" id="setErr" hidden></div>
   </div>
@@ -206,8 +206,9 @@ ul.cl{padding-left:18px;margin:4px 0 14px}
 <script>
 'use strict';
 // == VERSION: bei jeder Aenderung hier, in version.json und in sw.js anheben ==
-var APP_VERSION = '1.1.0';
+var APP_VERSION = '1.1.1';
 var CHANGELOG = [
+  {v: '1.1.1', d: '17.12.2026', n: ['Passwort-Manager trägt keine E-Mail-Adresse mehr in das Suchfeld ein']},
   {v: '1.1.0', d: '17.12.2026', n: ['Störungen aus der Excel-Liste 2026 übernommen', 'Einträge ohne Datum stehen am Ende des Jahres unter "Ohne Datum"', 'Beim Start wird das laufende Jahr angezeigt']},
   {v: '1.0.0', d: '17.12.2026', n: ['Erste Version: Störungen erfassen, bearbeiten, suchen und filtern',
     'Kunden und Ansprechpartner kommen aus den Stammdaten der Wartungsapp',

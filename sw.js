@@ -1,7 +1,7 @@
 /* Stoerungen - Service Worker: Netzwerk zuerst, Cache nur als Offline-Fallback.
    CACHE_NAME bei jeder neuen Version anheben (gleich wie version.json). */
 var CACHE_PREFIX = 'stoerungen-';
-var CACHE_NAME = CACHE_PREFIX + '1.1.0';
+var CACHE_NAME = CACHE_PREFIX + '1.1.1';
 var ASSETS = ['./', './index.html', './manifest.json', './version.json', './lib/jspdf.umd.min.js',
   './lib/jspdf.plugin.autotable.min.js', './icon-180.png', './icon-192.png', './icon-512.png'];
 
