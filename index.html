@@ -206,8 +206,9 @@ ul.cl{padding-left:18px;margin:4px 0 14px}
 <script>
 'use strict';
 // == VERSION: bei jeder Aenderung hier, in version.json und in sw.js anheben ==
-var APP_VERSION = '1.2.0';
+var APP_VERSION = '1.2.1';
 var CHANGELOG = [
+  {v: '1.2.1', d: '18.12.2026', n: ['Aus dem Regiebericht kommen jetzt auch Ansprechpartner und Material (als Ersatzteile) mit']},
   {v: '1.2.0', d: '18.12.2026', n: ['Gesperrte Regieberichte mit Häkchen Störung erscheinen automatisch in der Liste', 'Solche Einträge sind mit "aus Regiebericht" gekennzeichnet']},
   {v: '1.1.2', d: '17.12.2026', n: ['Jahresauswahl bis 2030 erweitert']},
   {v: '1.1.1', d: '17.12.2026', n: ['Passwort-Manager trägt keine E-Mail-Adresse mehr in das Suchfeld ein']},
@@ -269,7 +270,8 @@ function eingang() {
   ids.forEach(function (id) {
     var e = ein[id]; if (!e || !e.datum) return;
     var j = e.datum.slice(0, 4), da = alle(j).some(function (x) { return x.id === id || (x.datum === e.datum && (e.kundeId && x.kundeId ? x.kundeId === e.kundeId : norm(x.kunde) === norm(e.kunde))); });
-    if (!da) { var p = clone(e); delete p.id; if (!PEND[j]) PEND[j] = {}; PEND[j][id] = p; }
+    if (!da) { var p = clone(e); delete p.id;
+      if (!p.person && p.kundeId) { var kk = kontakteVon(kundeVon(p.kundeId)).filter(function (c) { return c.name; })[0]; if (kk) p.person = kk.name.trim(); } if (!PEND[j]) PEND[j] = {}; PEND[j][id] = p; }
   });
   if (!gespeichert()) return false;
   try { localStorage.removeItem('stoer_eingang_v1'); } catch (x) {}
