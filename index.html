@@ -206,8 +206,9 @@ ul.cl{padding-left:18px;margin:4px 0 14px}
 <script>
 'use strict';
 // == VERSION: bei jeder Aenderung hier, in version.json und in sw.js anheben ==
-var APP_VERSION = '1.1.2';
+var APP_VERSION = '1.2.0';
 var CHANGELOG = [
+  {v: '1.2.0', d: '18.12.2026', n: ['Gesperrte Regieberichte mit Häkchen Störung erscheinen automatisch in der Liste', 'Solche Einträge sind mit "aus Regiebericht" gekennzeichnet']},
   {v: '1.1.2', d: '17.12.2026', n: ['Jahresauswahl bis 2030 erweitert']},
   {v: '1.1.1', d: '17.12.2026', n: ['Passwort-Manager trägt keine E-Mail-Adresse mehr in das Suchfeld ein']},
   {v: '1.1.0', d: '17.12.2026', n: ['Störungen aus der Excel-Liste 2026 übernommen', 'Einträge ohne Datum stehen am Ende des Jahres unter "Ohne Datum"', 'Beim Start wird das laufende Jahr angezeigt']},
@@ -262,6 +263,19 @@ function jahrVon(e) { return e.datum ? e.datum.slice(0, 4) : String(e.jahr); } /
 function reihen(a, b) { return ((a.datum || '9999') + (a.zeit || '99')).localeCompare((b.datum || '9999') + (b.zeit || '99')) || String(a.erstellt || '').localeCompare(String(b.erstellt || '')); }
 function status(e) { return e.folgetermin ? 'folge' : (e.telefonisch || e.vorOrt || e.bDatum) ? 'ok' : 'offen'; }
 function patchen(j, id, p) { if (!PEND[j]) PEND[j] = {}; PEND[j][id] = Object.assign(PEND[j][id] || {}, p, {geaendert: new Date().toISOString()}); }
+// == EINGANG AUS DER REGIEBERICHT-APP (stoer_eingang_v1, beim Sperren mit Haken Stoerung) ==
+function eingang() {
+  var ein = ls('stoer_eingang_v1', {}), ids = Object.keys(ein); if (!ids.length) return false;
+  ids.forEach(function (id) {
+    var e = ein[id]; if (!e || !e.datum) return;
+    var j = e.datum.slice(0, 4), da = alle(j).some(function (x) { return x.id === id || (x.datum === e.datum && (e.kundeId && x.kundeId ? x.kundeId === e.kundeId : norm(x.kunde) === norm(e.kunde))); });
+    if (!da) { var p = clone(e); delete p.id; if (!PEND[j]) PEND[j] = {}; PEND[j][id] = p; }
+  });
+  if (!gespeichert()) return false;
+  try { localStorage.removeItem('stoer_eingang_v1'); } catch (x) {}
+  return true;
+}
+window.addEventListener('storage', function (ev) { if (ev.key === 'stoer_eingang_v1' && eingang()) { zeichne(); sync(); } });
 function nPend() { var n = teamPend ? 1 : 0; Object.keys(PEND).forEach(function (j) { n += Object.keys(PEND[j]).length; }); return n; }
 
 // == GITHUB ==
@@ -330,7 +344,8 @@ function zeigeSync(c, t) { $('sync').className = 'sync ' + c; $('sync').textCont
 var laeuft = false, nochmal = false;
 async function sync(mitStamm) {
   $('setupNote').hidden = !!cfg();
-  if (!cfg()) { zeigeSync('', 'Nur auf diesem Gerät'); return; }
+  eingang();
+  if (!cfg()) { zeigeSync('', 'Nur auf diesem Gerät'); zeichne(); return; }
   if (laeuft) { nochmal = true; return; }
   laeuft = true; zeigeSync('busy', 'Abgleich …');
   try {
@@ -401,7 +416,7 @@ function zeichne() {
 var TAG = {offen: 'Offen', folge: 'Folgetermin', ok: 'Behoben'};
 function karte(e) {
   var s = status(e), p = PEND[jahr] && PEND[jahr][e.id], wie = [e.telefonisch && 'telefonisch', e.vorOrt && 'vor Ort'].filter(Boolean).join(' und ');
-  var fix = '<span class="tag ' + s + '">' + TAG[s] + '</span>' + (p && cfg() ? '<span class="tag neu">noch nicht übertragen</span>' : '');
+  var fix = '<span class="tag ' + s + '">' + TAG[s] + '</span>' + (p && cfg() ? '<span class="tag neu">noch nicht übertragen</span>' : '') + (e.quelle === 'regiebericht' ? '<span class="tag neu">aus Regiebericht</span>' : '');
   if (wie || e.bDatum) fix += '<div><span class="lab">' + (wie ? 'Behoben ' + wie : 'Behebung') + '</span> ' + esc(deDat(e.bDatum)) + (e.bZeit ? ', ' + esc(e.bZeit) + ' Uhr' : '') + '</div>';
   if (e.bemerkung) fix += '<div>' + esc(e.bemerkung) + '</div>';
   if (e.ersatzteile) fix += '<div><span class="lab">Ersatzteile:</span> ' + esc(e.ersatzteile) + '</div>';
